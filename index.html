@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Canales de TV</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9fb;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .container {
+      display: flex;
+      flex-direction: row;
+      height: 100vh;
+      width: 100%;
+    }
+    .sidebar {
+      width: 260px;
+      background-color: #ffffff;
+      color: #333;
+      padding: 20px;
+      border-right: 1px solid #e0e0e0;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+      padding-bottom: 15px;
+    }
+    .sidebar h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #2c3e50;
+    }
+    .menu-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .menu-buttons button {
+      flex: 1;
+      margin: 2px;
+      padding: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      background-color: #ecf0f1;
+      border-radius: 6px;
+      transition: background-color 0.3s;
+    }
+    .menu-buttons button.active {
+      background-color: #3498db;
+      color: white;
+    }
+    .channels-container {
+      overflow-y: auto;
+      flex-grow: 1;
+      padding-top: 5px;
+      margin-top: -15px;
+    }
+    .channel {
+      margin: 10px 0;
+      cursor: pointer;
+      padding: 12px 15px;
+      background-color: #ecf0f1;
+      border-radius: 8px;
+      transition: background-color 0.3s, transform 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .channel:hover {
+      background-color: #d0e6ff;
+      transform: scale(1.02);
+    }
+    .content {
+      flex: 1;
+      background-color: #000;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+      height: 100vh;
+    }
+    .player-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .content iframe {
+      border: none;
+      object-fit: contain;
+      display: block;
+    }
+    .channel-group {
+      display: none;
+    }
+    .channel-group.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 100%;
+        padding: 15px;
+        box-shadow: none;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        flex: 1;
+        min-height: 60vh;
+        max-height: 60vh;
+      }
+      .sidebar-header {
+        position: static;
+      }
+      .channels-container {
+        max-height: none;
+        overflow-y: auto;
+        padding-top: 5px;
+      }
+      .content {
+        flex: 1;
+        min-height: 40vh;
+      }
+      .player-container {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .sidebar {
+        min-height: 60vh;
+        max-height: 60vh;
+      }
+      .content {
+        min-height: 40vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h3>Canales de TV</h3>
+        <div class="menu-buttons">
+          <button id="btn-premium" onclick="toggleGroup('premium')">PREMIUM</button>
+          <button id="btn-normales" onclick="toggleGroup('normales')">TDT</button>
+        </div>
+      </div>
+      <div class="channels-container">
+        <div id="premium" class="channel-group">
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://soonsports.live/n/sports-tn-1')">PLAYOFF NBA (INGLÉS)</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=437')">Movistar+</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-84.php')">M Liga ESPAÑA</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=84')">M LIGA TV P</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-435.php')">Movistar Liga de Campeones</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=435')">Movistar Liga de Campeones</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-539.php')">Liga Hypermotion</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=539')">Liga Hypermotion</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-538.php')">DAZN LA LIGA</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-55.php')">DAZN LA LIGA</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=538')">DAZN LA LIGA</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://antenacentral.store/dazn2laliga.php')">DAZN LA LIGA 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-523.php')">La liga(INGLES)</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=436')">M DEPORTES</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-436.php')">M DEPORTES 1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-438.php')">M DEPORTES 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-526.php')">M DEPORTES 3</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-527.php')">M DEPORTES 4</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=445')">DAZN</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=445')">DAZN 1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=446')">DAZN 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=447')">DAZN 3</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-524.php')">EUROSPORT 1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-525.php')">EUROSPORT 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=525')">EUROSPORT 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=521')">Vamos</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-529.php')">TDP</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-523.php')">REAL MADRID TV</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-530.php')">GolPLAY</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-537.php')">DAZN F1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=537')">DAZN F1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-749.php')">OneTORO</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=528')">M GOLF</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-110.php')">Sky Sports</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=210')">Prueba 1</div>
+        </div>
+        <div id="normales" class="channel-group">
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-533.php', 'normales')">LA 1</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-536.php', 'normales')">LA 2</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-531.php', 'normales')">Antena 3</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-535.php', 'normales')">Cuatro</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-532.php', 'normales')">Telecinco</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-534.php', 'normales')">La Sexta</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://tvcstreams.pl/player/tvfhd.php?sTL1?id=287', 'normales')">Mega</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://www.atresplayer.com/directos/neox/', 'normales')">NEOX</div>
+          <div allow="autoplay" class="channel" onclick="selectChannel('https://miztv.top/tele/stream-530.php', 'normales')">VEO7</div>
+          
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="player-container">
+        <iframe id="player" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // **********************************************
+    // Contraseña actualizada a 'Xuper123' y desofuscada para facilitar el mantenimiento.
+    // **********************************************
+    const CONTRASENA = 'Xuper123'; 
+
+    function pedirAcceso() {
+        const accesoAutorizado = localStorage.getItem('accesoAutorizado');
+        if (accesoAutorizado === 'true') return true;
+
+        const passwordInput = prompt('Introduce la contraseña para acceder:');
+        
+        if (passwordInput === CONTRASENA) {
+            localStorage.setItem('accesoAutorizado', 'true');
+            return true;
+        } else {
+            alert('Contraseña incorrecta. No podrás acceder.');
+            return false;
+        }
+    }
+
+    function selectChannel(url, group = 'premium') {
+        if (!pedirAcceso()) return;
+        
+        document.getElementById('player').src = url;
+        const encodedUrl = encodeURIComponent(url);
+        const newState = window.location.pathname + '?canal=' + encodedUrl + '&grupo=' + group;
+        window.history.replaceState({}, '', newState);
+        toggleGroup(group);
+    }
+
+    function getParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+    }
+
+    function toggleGroup(groupName) {
+        // Desactiva ambos botones y grupos
+        document.getElementById('premium').classList.remove('active');
+        document.getElementById('normales').classList.remove('active');
+        document.getElementById('btn-premium').classList.remove('active');
+        document.getElementById('btn-normales').classList.remove('active');
+
+        // Activa el grupo y el botón correspondiente
+        document.getElementById(groupName).classList.add('active');
+        if (groupName === 'premium') {
+            document.getElementById('btn-premium').classList.add('active');
+        } else {
+            document.getElementById('btn-normales').classList.add('active');
+        }
+    }
+
+    function adjustPlayerSize() {
+        const player = document.getElementById('player');
+        const content = document.querySelector('.content');
+        player.style.width = content.clientWidth + 'px';
+        player.style.height = content.clientHeight + 'px';
+    }
+
+    window.onload = function() {
+        if (!pedirAcceso()) {
+            document.getElementById('player').src = '';
+            return;
+        }
+
+        const channelUrl = getParam('canal');
+        const groupName = getParam('grupo') || 'premium';
+
+        toggleGroup(groupName);
+
+        if (channelUrl) {
+            document.getElementById('player').src = decodeURIComponent(channelUrl);
+        }
+        
+        adjustPlayerSize();
+    };
+    
+    window.onresize = adjustPlayerSize;
+  </script>
+</body>
+</html>
